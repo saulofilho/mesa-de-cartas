@@ -55,7 +55,8 @@ O moodboard joga uma amostra dos dois; o truco de verdade está em `truco/`. A p
    dica, terminar sozinho, mãos numeradas sempre com saída, cartas pulando no fim, teclado, celular, mão salva.
 5. **O salão.** *Feito em 23/12/2026*, em `index.html`: as duas mesas para escolher, jogo no meio à mostra na placa,
    caderneta com placar e ajustes, som, teclado. Os ajustes valem nas duas mesas.
-6. **Lançamento:** README, ícones, imagem de compartilhar, Pages.
+6. **Lançamento.** *Feito em 23/12/2026*: README com imagens do jogo, ícones, imagem de compartilhar
+   (`node tools/imagens.mjs`), instalável no celular. Falta ligar o Pages no GitHub.
 
 Depois: truco mineiro, inglês, buraco, escopa, pife.
 

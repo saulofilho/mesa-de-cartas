@@ -84,5 +84,5 @@ $('ritmo').onchange = (e) => { ops = ajusta({ ritmo: Number(e.target.value) }); 
 $('zera').onclick = () => { if (!certeza) { certeza = true; $('zera').textContent = 'Apagar tudo mesmo?'; return; } certeza = false; zera(); rele(); $('zera').textContent = 'Zerar o placar'; $('feito').textContent = 'Placar zerado. O jogo no meio continua na mesa.'; toca('lapis'); };
 addEventListener('keydown', (e) => { if ($('menu').open || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return; const k = e.key.toLowerCase(); if (k === '1') $('truco').click(); else if (k === '2') $('paciencia').click(); else if (k === 's') som(); else if (k === 'c') menu(); else if (k.startsWith('arrow')) (document.activeElement === $('truco') ? $('paciencia') : $('truco')).focus(); else return; e.preventDefault(); });
 addEventListener('pageshow', rele); addEventListener('storage', rele);
-new ResizeObserver(medidas).observe($('cena')); mostra();
+medidas(); new ResizeObserver(medidas).observe($('cena')); mostra();
 setInterval(() => { if (document.hidden || calmo.matches || $('menu').open) return; quadro++; desenha(); }, 420);
