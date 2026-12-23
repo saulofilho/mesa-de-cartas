@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Truco na mesa de lata</title>
+<meta name="description" content="Truco paulista em pixel art: você e o Caramelo contra a Coruja e o Jacaré.">
+<meta name="theme-color" content="#1b1626">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Jersey+15&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/mesa.css">
+</head>
+<body>
+<h1>Truco na mesa de lata</h1>
+<main id="cena"><canvas id="tela" role="img" aria-label="A mesa do boteco: Jacaré à esquerda, Caramelo à sua frente, Coruja à direita"></canvas><div id="mao" role="group" aria-label="Sua mão"></div></main>
+<div id="barra">
+<p id="fala" role="status" aria-live="polite"></p>
+<div id="botoes"><button id="sim" hidden></button><button id="pede" hidden></button><button id="corre" class="q" hidden>Correr</button><button id="cobre" class="q" aria-pressed="false" hidden>Cobrir</button><button id="abre" class="q">Menu</button></div>
+</div>
+<dialog id="menu" aria-labelledby="tit">
+<h2 id="tit">Truco paulista</h2>
+<p id="placar"></p>
+<div class="ops"><button id="som" class="q" aria-pressed="true">Som ligado</button><label>Ritmo <select id="ritmo"><option value="1.5">Calmo</option><option value="1">Normal</option><option value="0.5">Rápido</option></select></label><button id="zera" class="q">Recomeçar partida</button><a class="bot" href="../">Voltar ao salão</a></div>
+<h3>Como se joga</h3>
+<p>Você e o Caramelo contra a Coruja e o Jacaré. Cada um tem três cartas; quem leva duas das três vazas leva a mão. Ganha a partida quem chega a 12.</p>
+<p>A carta virada diz a manilha: é a carta seguinte na ordem. As quatro manilhas ganham de tudo.</p>
+<div id="ordem"></div>
+<p><b>Truco</b> sobe a mão de 1 para 3; depois seis, nove e doze. Quem corre paga o que a mão valia antes do pedido.</p>
+<p><b>Cobrir:</b> da segunda vaza em diante você pode jogar uma carta virada para baixo. Ela não ganha de ninguém, mas ninguém fica sabendo qual era.</p>
+<p><b>Mão de onze:</b> quem tem 11 vê as cartas do parceiro e escolhe entre jogar por 3 ou correr e dar 1. Com 11 a 11, todos jogam no escuro.</p>
+<h3>Os sinais</h3>
+<p>No começo da mão, quem tem manilha pode avisar o parceiro. O Caramelo sempre avisa: se ficou quieto, não tem. Dá para ver os sinais deles também, se você estiver de olho.</p>
+<div id="sinais"></div>
+<h3>Teclado</h3>
+<dl><div><dt>1 2 3</dt><dd>jogar a carta</dd></div><div><dt>T</dt><dd>pedir ou aumentar</dd></div><div><dt>S</dt><dd>aceitar, jogar, próxima mão</dd></div><div><dt>N</dt><dd>correr</dd></div><div><dt>C</dt><dd>cobrir a carta</dd></div><div><dt>M</dt><dd>abrir o menu</dd></div></dl>
+<button id="fecha">Voltar à mesa</button>
+</dialog>
+<script type="module" src="truco.js"></script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paciência na toalha de chita</title>
+<meta name="description" content="Paciência em pixel art, com baralho de bichos brasileiros, na toalha de chita da avó.">
+<meta name="theme-color" content="#1b1626">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Jersey+15&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/mesa.css">
+<style>
+#cena{background:var(--red)}#tela{touch-action:none;cursor:grab}#tela.leva{cursor:grabbing}
+#montes button{position:absolute;background:none;border:0;padding:0;min-height:0;box-shadow:none;pointer-events:none}
+#montes :focus-visible{outline:4px solid #2c57c4;outline-offset:1px;box-shadow:0 0 0 7px #fff}
+#fala{font-variant-numeric:tabular-nums}
+input{font:22px 'Jersey 15',monospace;min-height:48px;width:7em;padding:4px 10px;border:2px solid var(--ink);background:#fff;color:var(--ink)}
+</style>
+</head>
+<body>
+<h1>Paciência na toalha de chita</h1>
+<main id="cena"><canvas id="tela" role="img" aria-label="Toalha de chita com as cartas da paciência"></canvas><div id="montes" role="group" aria-label="Montes de cartas"></div></main>
+<div id="barra">
+<p id="fala"><span id="conta"></span></p><p id="aviso" role="status" aria-live="polite" class="so"></p>
+<div id="botoes"><button id="termina" hidden>Terminar</button><button id="volta" class="q">Desfazer</button><button id="dica" class="q">Dica</button><button id="nova" class="q">Nova</button><button id="abre" class="q">Menu</button></div>
+</div>
+<dialog id="menu" aria-labelledby="tit">
+<h2 id="tit">Paciência</h2>
+<p id="placar"></p>
+<div class="ops"><button id="som" class="q" aria-pressed="true">Som ligado</button><label>Virar <select id="vira"><option value="1">1 carta</option><option value="3">3 cartas</option></select></label><button id="denovo" class="q">Recomeçar esta mão</button><a class="bot" href="../">Voltar ao salão</a></div>
+<form class="ops" id="qual"><label for="num">Mão nº</label><input id="num" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off"><button class="q">Jogar esta</button></form>
+<p id="erro" role="alert"></p>
+<h3>Como se joga</h3>
+<p>Leve as 52 cartas para as quatro casas de cima, uma por naipe, do ás ao rei.</p>
+<p>Na mesa, as cartas descem alternando vermelho e preto. Só um rei entra numa coluna vazia. O monte pode ser virado de novo quantas vezes você quiser.</p>
+<p><b>Toque</b> numa carta e ela vai para o melhor lugar, ou <b>arraste</b> para onde quiser.</p>
+<p>As mãos sorteadas sempre têm saída. A <b>dica</b> olha até as cartas fechadas: se ela não achar mais caminho, avisa.</p>
+<h3>Teclado</h3>
+<dl><div><dt>Setas</dt><dd>andar pelos montes</dd></div><div><dt>Enter</dt><dd>pegar e soltar</dd></div><div><dt>+ −</dt><dd>pegar mais ou menos cartas</dd></div><div><dt>Esc</dt><dd>largar</dd></div><div><dt>V</dt><dd>virar do monte</dd></div><div><dt>Z</dt><dd>desfazer</dd></div><div><dt>D</dt><dd>dica</dd></div><div><dt>T</dt><dd>terminar</dd></div><div><dt>N</dt><dd>nova mão</dd></div><div><dt>M</dt><dd>abrir o menu</dd></div></dl>
+<button id="fecha">Voltar à mesa</button>
+</dialog>
+<script type="module" src="mesa.js"></script>
+</body>
+</html>

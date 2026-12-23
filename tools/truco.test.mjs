@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { baralho, manilha, forca, distribui, vencedor, fimDaMao, escolhe } from '../js/truco.js';
+import { rng } from '../js/pix.js';
+const c = (r, s) => ({ r, s });
+test('40 cartas, sem 8, 9 e 10', () => { const d = baralho(); assert.equal(new Set(d.map((x) => `${x.r}${x.s}`)).size, 40); assert.ok(d.every((x) => ![8, 9, 10].includes(x.r))); });
+test('manilha é a carta depois da vira, e dá a volta no 3', () => { assert.equal(manilha(c(7, 0)), 12); assert.equal(manilha(c(3, 0)), 4); assert.equal(manilha(c(12, 0)), 11); });
+test('zap > copas > espadilha > ouros > 3', () => { const v = c(3, 0), f = [c(4, 3), c(4, 1), c(4, 0), c(4, 2), c(3, 1), c(2, 1), c(1, 1), c(13, 1), c(11, 1), c(12, 1), c(7, 1)].map((x) => forca(x, v)); assert.deepEqual(f, [...f].sort((a, b) => b - a)); assert.equal(new Set(f).size, f.length); });
+test('empate só canga entre duplas', () => { const v = c(4, 0); assert.equal(vencedor([{ j: 0, c: c(3, 0) }, { j: 1, c: c(3, 1) }], v).cangou, true); assert.equal(vencedor([{ j: 0, c: c(3, 0) }, { j: 2, c: c(3, 1) }], v).cangou, false); });
+test('melhor de três com cangadas', () => { [[[0], null], [[0, 0], 0], [[0, 1], null], [[0, 1, -1], 0], [[-1, 1], 1], [[0, -1], 0], [[-1, -1], null], [[-1, -1, 1], 1], [[-1, -1, -1], -1]].forEach(([r, e]) => assert.equal(fimDaMao(r), e)); });
+test('mil mãos jogadas até o fim', () => { const r = rng(7); for (let n = 0; n < 1000; n++) { const { maos, vira } = distribui(r), res = []; let vez = n % 4; while (fimDaMao(res) === null) { const vz = []; for (let i = 0; i < 4; i++) { const j = (vez + i) % 4, k = escolhe(maos[j], vz, vira, j); assert.ok(k); maos[j] = maos[j].filter((x) => x !== k); vz.push({ j, c: k }); } const w = vencedor(vz, vira); res.push(w.cangou ? -1 : w.j % 2); vez = w.j; } assert.ok(res.length <= 3); } });
