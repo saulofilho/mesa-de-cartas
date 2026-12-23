@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pife nos fundos do bar</title>
+<meta name="description" content="Pife em pixel art, contra o Gato, a Onça e o Mico, em cima de um engradado.">
+<link rel="icon" href="../media/icone-32.png" type="image/png">
+<link rel="apple-touch-icon" href="../media/icone-180.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="canonical" href="https://saulofilho.github.io/mesa-de-cartas/pife/">
+<meta property="og:title" content="Pife nos fundos do bar">
+<meta property="og:description" content="Pife em pixel art, contra o Gato, a Onça e o Mico, em cima de um engradado.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://saulofilho.github.io/mesa-de-cartas/pife/">
+<meta property="og:image" content="https://saulofilho.github.io/mesa-de-cartas/media/cartao.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1b1626">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Jersey+15&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/mesa.css">
+</head>
+<body>
+<h1>Pife nos fundos do bar</h1>
+<main id="cena"><canvas id="tela" role="img" aria-label="Tábua nos fundos do bar, com o Mico, a Onça e o Gato em volta"></canvas><div id="alvos" role="group" aria-label="Cartas"></div></main>
+<div id="barra">
+<p id="fala" role="status" aria-live="polite"></p>
+<div id="botoes"><div id="acoes"></div><button id="abre" class="q">Menu</button></div>
+</div>
+<dialog id="menu" aria-labelledby="tit">
+<h2 id="tit">Pife</h2>
+<p id="placar"></p>
+<div class="ops"><button id="som" class="q" aria-pressed="true">Som ligado</button><label>Ritmo <select id="ritmo"><option value="1.5">Calmo</option><option value="1">Normal</option><option value="0.5">Rápido</option></select></label><button id="zera" class="q">Recomeçar partida</button><a class="bot" href="../">Voltar ao salão</a></div>
+<h3>Como se joga</h3>
+<p>Quatro jogadores, cada um por si, com dois baralhos e nenhum coringa. Cada um tem nove cartas.</p>
+<p>Na sua vez, compre do monte ou pegue a carta de cima do lixo, e depois largue uma. Não vale largar a carta que você acabou de pegar do lixo.</p>
+<p><b>Bate</b> quem arruma as nove cartas em jogos de três ou mais: <b>trinca</b>, cartas do mesmo número e de naipes diferentes, ou <b>sequência</b> do mesmo naipe. O ás vale antes do dois ou depois do rei.</p>
+<p>Se a carta que alguém largou completa o seu jogo, você pode bater mesmo fora da vez.</p>
+<p>Ganha a partida quem bater três vezes.</p>
+<h3>Teclado</h3>
+<dl><div><dt>Setas</dt><dd>andar pelas cartas e botões</dd></div><div><dt>Enter</dt><dd>escolher</dd></div><div><dt>C</dt><dd>comprar do monte</dd></div><div><dt>X</dt><dd>pegar do lixo</dd></div><div><dt>L</dt><dd>largar</dd></div><div><dt>B</dt><dd>bater</dd></div><div><dt>N</dt><dd>deixar passar</dd></div><div><dt>A</dt><dd>arrumar a mão</dd></div><div><dt>S</dt><dd>próxima mão</dd></div><div><dt>M</dt><dd>abrir o menu</dd></div></dl>
+<button id="fecha">Voltar à mesa</button>
+</dialog>
+<script type="module" src="mesa.js"></script>
+</body>
+</html>

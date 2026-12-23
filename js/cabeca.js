@@ -3,7 +3,7 @@
 // Todos pensam igual: imaginam muitas vezes as cartas que não veem, jogam a mão até o fim em cada uma e contam
 // quantas levaram. Essa chance vira chance de ganhar a PARTIDA (não a mão), e daí saem o pedido, o corro e a carta.
 // O que muda de um bicho para outro é o temperamento, em PERFIL.
-import { baralho, forca, manilha, fimDaMao } from './truco.js';
+import { baralho, forca, manilhaDe, ehManilha, fimDaMao, MODOS, modoDe, grau } from './truco.js';
 import { dupla, visao, acoes, ALVO } from './partida.js';
 
 // blefe      chance, a cada vez, de pedir com jogo fraco
@@ -26,7 +26,7 @@ export const GESTO = ['incha a bochecha', 'levanta as orelhas', 'mostra a língu
 // o sinal que o lugar faria agora: a melhor manilha da mão, ou null
 export function sinal(v, perfil, rnd) {
   if (v.ferro) return null;
-  const m = v.mao.filter((c) => c && c.r === manilha(v.vira)).sort((a, b) => forca(b, v.vira) - forca(a, v.vira))[0];
+  const m = v.mao.filter((c) => c && ehManilha(c, v.vira)).sort((a, b) => forca(b, v.vira) - forca(a, v.vira))[0];
   return m && rnd() < perfil.sinaliza ? { j: v.eu, s: m.s } : null;
 }
 // o parceiro sempre vê; do outro lado, só quem tem olho
@@ -34,11 +34,16 @@ export const viu = (s, j, perfil, rnd) => s.j !== j && (dupla(s.j) === dupla(j) 
 
 // ---- a chance de ganhar a partida estando a x b ----
 // Conta com o direito de correr na mão de onze: sem isso, com 11 qualquer lixo parece bom de jogar.
-const U = Array.from({ length: 13 }, () => Array(13).fill(0.5)), MAOS = [0.1, 0.3, 0.5, 0.7, 0.9];
-for (let b = 0; b <= 12; b++) { U[12][b] = 1; U[b][12] = 0; }
-for (let b = 10; b >= 0; b--) { const u = (n) => U[11][Math.min(12, b + n)]; U[11][b] = MAOS.reduce((t, p) => t + Math.max(p + (1 - p) * u(3), u(1)), 0) / MAOS.length; U[b][11] = 1 - U[11][b]; }
-for (let a = 10; a >= 0; a--) for (let b = 10; b >= 0; b--) { const f = (n) => (U[Math.min(12, a + n)][b] + U[a][Math.min(12, b + n)]) / 2; U[a][b] = (f(1) + f(3)) / 2; }
-export const chance = (a, b) => U[Math.min(ALVO, a)][Math.min(ALVO, b)];
+const MAOS = [0.1, 0.3, 0.5, 0.7, 0.9];
+function tabela({ base, joga, especial: E }) {
+  const U = Array.from({ length: 13 }, () => Array(13).fill(0.5));
+  for (let b = 0; b <= 12; b++) { U[12][b] = 1; U[b][12] = 0; }
+  for (let b = E - 1; b >= 0; b--) { const u = (n) => U[E][Math.min(12, b + n)]; U[E][b] = MAOS.reduce((t, p) => t + Math.max(p + (1 - p) * u(joga), u(base)), 0) / MAOS.length; U[b][E] = 1 - U[E][b]; }
+  for (let a = E - 1; a >= 0; a--) for (let b = E - 1; b >= 0; b--) { const f = (n) => (U[Math.min(12, a + n)][b] + U[a][Math.min(12, b + n)]) / 2; U[a][b] = (f(base) + f(joga)) / 2; }
+  return U;
+}
+const TABELA = { paulista: tabela(MODOS.paulista), mineiro: tabela(MODOS.mineiro) };
+export const chance = (a, b, modo = 'paulista') => (TABELA[modo] || TABELA.paulista)[Math.min(ALVO, a)][Math.min(ALVO, b)];
 
 // ---- imaginar o resto da mão ----
 // cartas viram números de força; a jogada automática é a mesma de escolhe(), em truco.js
@@ -70,11 +75,11 @@ function termina(h, vaza, res, vez, primeira) {
 export function chances(v, perfil, rnd, sinais = [], N = 60, opcoes = [undefined]) {
   const F = (c) => forca(c, v.vira), k = (c) => c.r * 4 + c.s, d = dupla(v.eu), parceiro = (v.eu + 2) % 4;
   const minha = v.mao.filter((c) => c && c !== '?'), dele = (v.parceiro || []).filter(Boolean);
-  const vistas = [v.vira, ...minha, ...dele, ...[...v.vaza, ...v.saiu].map((x) => x.c).filter(Boolean)], fora = new Set(vistas.map(k));
+  const vistas = [...(v.vira ? [v.vira] : []), ...minha, ...dele, ...[...v.vaza, ...v.saiu].map((x) => x.c).filter(Boolean)], fora = new Set(vistas.map(k));
   const vaza = v.vaza.map((x) => ({ j: x.j, f: x.coberta ? -1 : F(x.c) }));
   const base = [0, 1, 2, 3].map((j) => (j === v.eu ? minha.map(F) : j === parceiro && v.parceiro ? dele.map(F) : []));
   const quieto = sinais.find((s) => s.calado);
-  for (const s of sinais) { if (s.calado) continue; const c = { r: manilha(v.vira), s: s.s }; if (!fora.has(k(c)) && base[s.j].length < v.quantas[s.j]) { fora.add(k(c)); base[s.j].push(F(c)); } }
+  for (const s of sinais) { if (s.calado) continue; const c = manilhaDe(v.vira, s.s); if (!fora.has(k(c)) && base[s.j].length < v.quantas[s.j]) { fora.add(k(c)); base[s.j].push(F(c)); } }
   const resto = baralho().filter((c) => !fora.has(k(c))).map(F), falta = v.quantas.map((q, j) => (v.ferro && j === v.eu ? q : q - base[j].length));
   const pediu = v.pedido ? v.pedido.d : v.palavra === null ? null : 1 - v.palavra, soma = opcoes.map(() => 0);
   for (let n = 0; n < N; n++) {
@@ -93,25 +98,26 @@ export function chances(v, perfil, rnd, sinais = [], N = 60, opcoes = [undefined
 }
 
 // ---- decidir ----
+const chanceDe = chance;
 const FOGEM = 0.3; // quanto se espera que corram de um pedido
-const SUSTO = { 3: 0.1, 6: 0.15, 9: 0.2, 12: 0.22 }; // quanto a chance cai se aceitarem: quem paga tem jogo
-const FOLGA = { 3: 0.02, 6: 0.04, 9: 0.06, 12: 0.07 }; // a vantagem que se exige para subir cada degrau
+const SUSTO = [0.1, 0.15, 0.2, 0.22]; // quanto a chance cai se aceitarem: quem paga tem jogo
+const FOLGA = [0.02, 0.04, 0.06, 0.07]; // a vantagem que se exige para subir cada degrau
 export function decide(v, perfil, rnd, sinais = [], N = 60) {
-  const tem = (t) => v.acoes.find((a) => a.t === t), d = dupla(v.eu), [a, b] = [v.pontos[d], v.pontos[1 - d]];
+  const M = modoDe(v), G = (vale) => grau(M, vale), chance = (x, y) => chanceDe(x, y, v.modo), tem = (t) => v.acoes.find((a) => a.t === t), d = dupla(v.eu), [a, b] = [v.pontos[d], v.pontos[1 - d]];
   const jogo = (p, n) => p * chance(a + n, b) + (1 - p) * chance(a, b + n);
   if (!v.acoes.length) return null;
-  if (v.fase === 'onze') { const [p] = chances(v, perfil, rnd, sinais, N); return tem(jogo(p, 3) > chance(a, b + 1) + perfil.medo ? 'joga-onze' : 'corre'); }
-  const pedir = (p, vale, senao) => { const q = Math.max(0, p - SUSTO[vale]); return FOGEM * chance(a + (v.pedido ? v.pedido.vale : v.valor), b) + (1 - FOGEM) * jogo(q, vale) - senao; };
+  if (v.fase === 'onze') { const [p] = chances(v, perfil, rnd, sinais, N); return tem(jogo(p, M.joga) > chance(a, b + M.base) + perfil.medo ? 'joga-onze' : 'corre'); }
+  const pedir = (p, vale, senao) => { const q = Math.max(0, p - SUSTO[G(vale)]); return FOGEM * chance(a + (v.pedido ? v.pedido.vale : v.valor), b) + (1 - FOGEM) * jogo(q, vale) - senao; };
   if (v.fase === 'pedido') {
     const [p] = chances(v, perfil, rnd, sinais, N), fica = jogo(p, v.pedido.vale), foge = chance(a, b + v.valor), mais = tem('pede');
-    if (mais && p > 0.5 && pedir(p, mais.vale, fica) > FOLGA[mais.vale] - perfil.audacia) return mais;
-    if (mais && p < 0.35 && v.pedido.vale === 3 && rnd() < perfil.blefe / 4) return mais;
+    if (mais && p > 0.5 && pedir(p, mais.vale, fica) > FOLGA[G(mais.vale)] - perfil.audacia) return mais;
+    if (mais && p < 0.35 && G(v.pedido.vale) === 0 && rnd() < perfil.blefe / 4) return mais;
     return tem(fica > foge + perfil.medo ? 'aceita' : 'corre');
   }
   if (v.ferro) { const l = v.acoes.filter((x) => x.t === 'carta'); return l[Math.floor(rnd() * l.length)]; }
   const idx = v.mao.flatMap((c, i) => (c ? [i] : [])), f = idx.map((i) => forca(v.mao[i], v.vira)), ps = chances(v, perfil, rnd, sinais, N, f), p = Math.max(...ps), pede = tem('pede');
-  if (pede && p > 0.4 && pedir(p, pede.vale, jogo(p, v.valor)) > FOLGA[pede.vale] - perfil.audacia) return pede;
-  if (pede && pede.vale === 3 && p <= 0.4 && rnd() < perfil.blefe) return pede;
+  if (pede && p > 0.4 && pedir(p, pede.vale, jogo(p, v.valor)) > FOLGA[G(pede.vale)] - perfil.audacia) return pede;
+  if (pede && G(pede.vale) === 0 && p <= 0.4 && rnd() < perfil.blefe) return pede;
   const vz = v.vaza.map((x) => ({ j: x.j, f: x.coberta ? -1 : forca(x.c, v.vira) }));
   // a melhor chance; no empate, a carta mais fraca
   const longe = rnd() < perfil.distracao; let m = longe ? f.indexOf(auto(f.slice(), vz, v.eu)) : 0;

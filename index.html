@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mesa de Lata</title>
-<meta name="description" content="Truco e paciência em pixel art, num boteco cheio de bichos brasileiros.">
+<meta name="description" content="Truco, paciência, escopa, pife e buraco em pixel art, num boteco cheio de bichos brasileiros.">
 <link rel="icon" href="media/icone-32.png" type="image/png">
 <link rel="apple-touch-icon" href="media/icone-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="canonical" href="https://saulofilho.github.io/mesa-de-cartas/">
 <meta property="og:title" content="Mesa de Lata">
-<meta property="og:description" content="Truco e paciência em pixel art, num boteco cheio de bichos brasileiros.">
+<meta property="og:description" content="Truco, paciência, escopa, pife e buraco em pixel art, num boteco cheio de bichos brasileiros.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:url" content="https://saulofilho.github.io/mesa-de-cartas/">
@@ -23,33 +23,32 @@
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Jersey+15&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/mesa.css">
 <style>
-#cena{background:var(--red)}
+#cena{background:var(--red);overflow:hidden auto}
 #mesas a{position:absolute;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #mesas a:focus-visible{outline:4px solid #2c57c4;outline-offset:0;box-shadow:0 0 0 7px #fff}
-table{border-collapse:collapse;margin:0 0 10px;width:100%}th,td{text-align:left;padding:7px 10px 7px 0;border-bottom:2px solid #e3cda0;font-variant-numeric:tabular-nums}th{font-weight:400}td{font-weight:700;text-align:right;padding-right:0}
 .ops label{display:inline-flex;align-items:center;gap:8px}
 @media(max-width:820px){#fala{height:auto;min-height:1.4em}}
 </style>
 </head>
 <body>
 <h1>Mesa de Lata</h1>
-<main id="cena"><canvas id="tela" role="img" aria-label="Um boteco com duas mesas: a de lata, com o Jacaré, o Caramelo e a Coruja esperando você para o truco, e a de toalha de chita, com a Preguiça olhando a paciência"></canvas>
-<nav id="mesas" aria-label="Mesas"><a id="truco" href="truco/">Truco</a><a id="paciencia" href="paciencia/">Paciência</a></nav></main>
+<main id="cena"><canvas id="tela" role="img" aria-label="Um boteco com cinco mesas: truco com o Jacaré, o Caramelo e a Coruja; paciência com a Preguiça olhando; escopa com a Capivara; pife com o Mico, a Onça e o Gato; e buraco com o Galo, a Arara e o Tucano"></canvas>
+<nav id="mesas" aria-label="Mesas"><a id="truco" href="truco/">Truco</a><a id="paciencia" href="paciencia/">Paciência</a><a id="escopa" href="escopa/">Escopa</a><a id="pife" href="pife/">Pife</a><a id="buraco" href="buraco/">Buraco</a></nav></main>
 <div id="barra">
-<p id="fala">Puxa uma cadeira e escolha a mesa.</p>
+<p id="fala">São cinco mesas. Puxa uma cadeira e escolha a sua.</p>
 <div id="botoes"><button id="som" class="q" aria-pressed="true">Som ligado</button><button id="abre" class="q">Caderneta</button></div>
 </div>
 <dialog id="menu" aria-labelledby="tit">
 <h2 id="tit">Caderneta</h2>
-<h3>Truco</h3>
-<table id="t-truco"></table>
+<h3>Partidas</h3>
+<table id="t-partidas"></table>
 <h3>Paciência</h3>
 <table id="t-paciencia"></table>
 <h3>Ajustes</h3>
-<div class="ops"><label>Ritmo do truco <select id="ritmo"><option value="1.5">Calmo</option><option value="1">Normal</option><option value="0.5">Rápido</option></select></label><label>Paciência vira <select id="vira"><option value="1">1 carta</option><option value="3">3 cartas</option></select></label></div>
-<p>Virar 1 ou 3 vale a partir da próxima mão.</p>
+<div class="ops"><label>Ritmo das partidas <select id="ritmo"><option value="1.5">Calmo</option><option value="1">Normal</option><option value="0.5">Rápido</option></select></label><label>Truco <select id="modo"><option value="paulista">Paulista</option><option value="mineiro">Mineiro</option></select></label><label>Paciência vira <select id="vira"><option value="1">1 carta</option><option value="3">3 cartas</option></select></label></div>
+<p>O tipo de truco vale a partir da próxima partida, e virar 1 ou 3, da próxima mão.</p>
 <h3>Teclado</h3>
-<dl><div><dt>1</dt><dd>sentar no truco</dd></div><div><dt>2</dt><dd>sentar na paciência</dd></div><div><dt>S</dt><dd>ligar ou desligar o som</dd></div><div><dt>C</dt><dd>abrir a caderneta</dd></div></dl>
+<dl><div><dt>1 a 5</dt><dd>sentar numa mesa</dd></div><div><dt>Setas</dt><dd>andar entre as mesas</dd></div><div><dt>S</dt><dd>ligar ou desligar o som</dd></div><div><dt>C</dt><dd>abrir a caderneta</dd></div></dl>
 <div class="ops"><button id="fecha">Voltar ao salão</button><button id="zera" class="q">Zerar o placar</button></div>
 <p id="feito" role="status"></p>
 </dialog>

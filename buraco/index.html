@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buraco na sala da avó</title>
+<meta name="description" content="Buraco em duplas em pixel art: você e a Arara contra o Galo e o Tucano.">
+<link rel="icon" href="../media/icone-32.png" type="image/png">
+<link rel="apple-touch-icon" href="../media/icone-180.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="canonical" href="https://saulofilho.github.io/mesa-de-cartas/buraco/">
+<meta property="og:title" content="Buraco na sala da avó">
+<meta property="og:description" content="Buraco em duplas em pixel art: você e a Arara contra o Galo e o Tucano.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://saulofilho.github.io/mesa-de-cartas/buraco/">
+<meta property="og:image" content="https://saulofilho.github.io/mesa-de-cartas/media/cartao.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1b1626">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Jersey+15&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/mesa.css">
+</head>
+<body>
+<h1>Buraco na sala da avó</h1>
+<main id="cena"><canvas id="tela" role="img" aria-label="Mesa com toalha de crochê, com o Galo, a Arara e o Tucano em volta"></canvas><div id="alvos" role="group" aria-label="Cartas"></div></main>
+<div id="barra">
+<p id="fala" role="status" aria-live="polite"></p>
+<div id="botoes"><div id="acoes"></div><button id="abre" class="q">Menu</button></div>
+</div>
+<dialog id="conta" aria-labelledby="conta-tit">
+<h2 id="conta-tit"></h2>
+<table id="conta-tab"></table>
+<div class="ops"><button id="conta-segue"></button><button id="conta-fecha" class="q">Ver a mesa</button></div>
+</dialog>
+<dialog id="menu" aria-labelledby="tit">
+<h2 id="tit">Buraco</h2>
+<p id="placar"></p>
+<div class="ops"><button id="som" class="q" aria-pressed="true">Som ligado</button><label>Ritmo <select id="ritmo"><option value="1.5">Calmo</option><option value="1">Normal</option><option value="0.5">Rápido</option></select></label><button id="zera" class="q">Recomeçar partida</button><a class="bot" href="../">Voltar ao salão</a></div>
+<h3>Como se joga</h3>
+<p>Você e a Arara contra o Galo e o Tucano, com dois baralhos. Cada um tem 11 cartas, e há dois <b>mortos</b> de 11 guardados.</p>
+<p>Na sua vez, compre do monte ou pegue o <b>lixo inteiro</b>. Depois baixe o que quiser e largue uma carta.</p>
+<p>Só valem <b>sequências</b> do mesmo naipe, com três cartas ou mais. O <b>dois é curinga</b>, um por jogo; no lugar dele, no próprio naipe, ele é carta comum. Você também aumenta os jogos da sua dupla: escolha as cartas e toque no jogo.</p>
+<p>Sete cartas fazem uma <b>canastra</b>: limpa vale 200, suja (com curinga) vale 100. Do ás ao rei, limpa, vale 500, e de ás a ás, 1000.</p>
+<p>Quem fica sem cartas pega o morto da dupla. Com o morto já pego e uma <b>canastra limpa</b>, a dupla pode <b>bater</b>, largando a última carta, e ganha 100.</p>
+<p>No fim da mão somam as cartas baixadas e descontam as da mão: ás 15, dois e de oito a rei 10, de três a sete 5. Quem não pegou o morto perde 100. Ganha quem chega a 2000.</p>
+<h3>Teclado</h3>
+<dl><div><dt>Setas</dt><dd>andar pelas cartas e botões</dd></div><div><dt>Enter</dt><dd>escolher</dd></div><div><dt>C</dt><dd>comprar do monte</dd></div><div><dt>X</dt><dd>pegar o lixo</dd></div><div><dt>B</dt><dd>baixar</dd></div><div><dt>J</dt><dd>juntar a um jogo</dd></div><div><dt>L</dt><dd>largar</dd></div><div><dt>Esc</dt><dd>desmarcar</dd></div><div><dt>S</dt><dd>próxima mão</dd></div><div><dt>V</dt><dd>ver a conta</dd></div><div><dt>M</dt><dd>abrir o menu</dd></div></dl>
+<button id="fecha">Voltar à mesa</button>
+</dialog>
+<script type="module" src="mesa.js"></script>
+</body>
+</html>

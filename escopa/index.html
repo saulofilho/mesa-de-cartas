@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escopa na praça</title>
+<meta name="description" content="Escopa de 15 em pixel art, contra a Capivara, na mesa de concreto da praça.">
+<link rel="icon" href="../media/icone-32.png" type="image/png">
+<link rel="apple-touch-icon" href="../media/icone-180.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="canonical" href="https://saulofilho.github.io/mesa-de-cartas/escopa/">
+<meta property="og:title" content="Escopa na praça">
+<meta property="og:description" content="Escopa de 15 em pixel art, contra a Capivara, na mesa de concreto da praça.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://saulofilho.github.io/mesa-de-cartas/escopa/">
+<meta property="og:image" content="https://saulofilho.github.io/mesa-de-cartas/media/cartao.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1b1626">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Jersey+15&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/mesa.css">
+</head>
+<body>
+<h1>Escopa na praça</h1>
+<main id="cena"><canvas id="tela" role="img" aria-label="Mesa de concreto na praça, com a Capivara do outro lado"></canvas><div id="alvos" role="group" aria-label="Cartas"></div></main>
+<div id="barra">
+<p id="fala" role="status" aria-live="polite"></p>
+<div id="botoes"><div id="acoes"></div><button id="abre" class="q">Menu</button></div>
+</div>
+<dialog id="conta" aria-labelledby="conta-tit">
+<h2 id="conta-tit"></h2>
+<table id="conta-tab"></table>
+<div class="ops"><button id="conta-segue"></button><button id="conta-fecha" class="q">Ver a mesa</button></div>
+</dialog>
+<dialog id="menu" aria-labelledby="tit">
+<h2 id="tit">Escopa</h2>
+<p id="placar"></p>
+<div class="ops"><button id="som" class="q" aria-pressed="true">Som ligado</button><label>Ritmo <select id="ritmo"><option value="1.5">Calmo</option><option value="1">Normal</option><option value="0.5">Rápido</option></select></label><button id="zera" class="q">Recomeçar partida</button><a class="bot" href="../">Voltar ao salão</a></div>
+<h3>Como se joga</h3>
+<p>Você contra a Capivara, com 40 cartas. Cada um recebe três cartas por vez.</p>
+<p>Jogue uma carta que, somada a cartas da mesa, dê <b>15</b>, e leve todas elas. As cartas de 1 a 7 valem o número, a dama vale 8, o valete 9 e o rei 10. Se a carta não soma 15 com nada, ela fica na mesa.</p>
+<p>Quem limpa a mesa inteira faz uma <b>escopa</b>. Se as quatro primeiras cartas da mesa somam 15 ou 30, são de quem deu as cartas, com uma ou duas escopas.</p>
+<p>No fim da mão, vale 1 ponto cada: ter mais cartas, ter mais ouros, ter o sete de ouros (o <b>sete belo</b>), ter a melhor <b>setenta</b> e cada escopa. Empate não dá ponto.</p>
+<p>Na setenta conta a melhor carta de cada naipe: sete vale 21, seis 18, ás 16, cinco 15, quatro 14, três 13, dois 12 e figura 10.</p>
+<p>Ganha quem chega a 21 pontos.</p>
+<h3>Teclado</h3>
+<dl><div><dt>Setas</dt><dd>andar pelas cartas e botões</dd></div><div><dt>Enter</dt><dd>escolher</dd></div><div><dt>P</dt><dd>pegar</dd></div><div><dt>O</dt><dd>outra soma</dd></div><div><dt>S</dt><dd>próxima mão</dd></div><div><dt>V</dt><dd>ver a conta</dd></div><div><dt>M</dt><dd>abrir o menu</dd></div></dl>
+<button id="fecha">Voltar à mesa</button>
+</dialog>
+<script type="module" src="mesa.js"></script>
+</body>
+</html>

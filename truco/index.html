@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Truco na mesa de lata</title>
-<meta name="description" content="Truco paulista em pixel art: você e o Caramelo contra a Coruja e o Jacaré.">
+<meta name="description" content="Truco paulista e mineiro em pixel art: você e o Caramelo contra a Coruja e o Jacaré.">
 <link rel="icon" href="../media/icone-32.png" type="image/png">
 <link rel="apple-touch-icon" href="../media/icone-180.png">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="canonical" href="https://saulofilho.github.io/mesa-de-cartas/truco/">
 <meta property="og:title" content="Truco na mesa de lata">
-<meta property="og:description" content="Truco paulista em pixel art: você e o Caramelo contra a Coruja e o Jacaré.">
+<meta property="og:description" content="Truco paulista e mineiro em pixel art: você e o Caramelo contra a Coruja e o Jacaré.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:url" content="https://saulofilho.github.io/mesa-de-cartas/truco/">
@@ -31,16 +31,18 @@
 <div id="botoes"><button id="sim" hidden></button><button id="pede" hidden></button><button id="corre" class="q" hidden>Correr</button><button id="cobre" class="q" aria-pressed="false" hidden>Cobrir</button><button id="abre" class="q">Menu</button></div>
 </div>
 <dialog id="menu" aria-labelledby="tit">
-<h2 id="tit">Truco paulista</h2>
+<h2 id="tit">Truco</h2>
 <p id="placar"></p>
-<div class="ops"><button id="som" class="q" aria-pressed="true">Som ligado</button><label>Ritmo <select id="ritmo"><option value="1.5">Calmo</option><option value="1">Normal</option><option value="0.5">Rápido</option></select></label><button id="zera" class="q">Recomeçar partida</button><a class="bot" href="../">Voltar ao salão</a></div>
+<div class="ops"><button id="som" class="q" aria-pressed="true">Som ligado</button><label>Truco <select id="modo"><option value="paulista">Paulista</option><option value="mineiro">Mineiro</option></select></label><label>Ritmo <select id="ritmo"><option value="1.5">Calmo</option><option value="1">Normal</option><option value="0.5">Rápido</option></select></label><button id="zera" class="q">Recomeçar partida</button><a class="bot" href="../">Voltar ao salão</a></div>
+<p id="aviso" role="status"></p>
 <h3>Como se joga</h3>
 <p>Você e o Caramelo contra a Coruja e o Jacaré. Cada um tem três cartas; quem leva duas das três vazas leva a mão. Ganha a partida quem chega a 12.</p>
-<p>A carta virada diz a manilha: é a carta seguinte na ordem. As quatro manilhas ganham de tudo.</p>
+<p>No paulista, a carta virada diz a manilha: é a carta seguinte na ordem. As quatro manilhas ganham de tudo.</p>
 <div id="ordem"></div>
 <p><b>Truco</b> sobe a mão de 1 para 3; depois seis, nove e doze. Quem corre paga o que a mão valia antes do pedido.</p>
 <p><b>Cobrir:</b> da segunda vaza em diante você pode jogar uma carta virada para baixo. Ela não ganha de ninguém, mas ninguém fica sabendo qual era.</p>
 <p><b>Mão de onze:</b> quem tem 11 vê as cartas do parceiro e escolhe entre jogar por 3 ou correr e dar 1. Com 11 a 11, todos jogam no escuro.</p>
+<p><b>No mineiro</b> não tem carta virada. As manilhas são sempre o quatro de paus, o sete de copas, o ás de espadas e o sete de ouros, da mais forte para a mais fraca. A mão começa valendo 2; o truco vale 4, o seis vale 8, o nove vale 10 e o doze vale 12. No lugar da mão de onze há a mão de dez: jogar vale 4, correr dá 2.</p>
 <h3>Os sinais</h3>
 <p>No começo da mão, quem tem manilha pode avisar o parceiro. O Caramelo sempre avisa: se ficou quieto, não tem. Dá para ver os sinais deles também, se você estiver de olho.</p>
 <div id="sinais"></div>

@@ -1,10 +1,10 @@
 // A mesa do truco: desenha, ouve o jogador e conta a história. Quem sabe as regras é partida.js; quem pensa é cabeca.js.
 import { Pix, C, pinta, rng, largura } from '../js/pix.js';
 import { sentado, GESTOS, NOME } from '../js/bichos.js';
-import { carta, verso, LC, AC } from '../js/cartas.js';
+import { carta, verso, pip, LC, AC } from '../js/cartas.js';
 import { boteco, milho, feijao, letreiro } from '../js/mesas.js';
-import { ORDEM, manilha, forca } from '../js/truco.js';
-import { nova, proxima, acoes, aplica, visao, NOME_DO_PEDIDO } from '../js/partida.js';
+import { ORDEM, manilha, forca, ehManilha, manilhaDe, modoDe, grau } from '../js/truco.js';
+import { nova, proxima, acoes, aplica, visao, nomeDoPedido } from '../js/partida.js';
 import { PERFIL, GESTO, vez, troca, conselho } from '../js/cabeca.js';
 import { fala as frase, CONSELHO } from '../js/falas.js';
 import { toca, mudo } from '../js/som.js';
@@ -19,7 +19,7 @@ const pts = (n) => `${n} ${n === 1 ? 'ponto' : 'pontos'}`;
 
 // ---------- o que fica guardado ----------
 const semente = () => Math.floor(Math.random() * 2 ** 32);
-const rnd = rng(semente());
+const rnd = rng(semente()), partida = () => nova(semente(), undefined, ops.modo);
 let g, sinais, conta = contaTruco(), ops = ajustes();
 function guarda() { try { localStorage.setItem(CHAVE, JSON.stringify({ g, sinais, conta })); } catch { /* sem espaço ou modo privado: joga sem guardar */ } }
 function busca() {
@@ -68,8 +68,9 @@ function desenha() {
     for (let v = 0; v < 55; v++) for (let u = 0; u < 42; u++) { const c = b.d[v * 42 + u]; if (c && y - 54 + v + bob < T) p.set(x - 21 + u, y - 54 + v + bob, c); }
     if (S.ativo === j) p.blit(new Pix(11, 8).poly([[1, 1], [10, 1], [5.5, 6]], C.yellow).contorno(), x - 5, y - 62 + bob);
   }
-  const [vx, vy] = L.vira; [0, 1, 2].forEach((i) => por(p, verso(), vx - 30 - i, vy - 4 - i, i ? 1 : 3)); por(p, carta(g.vira.r, g.vira.s), vx, vy);
-  { const [x, y] = L.man, m = String(RT[manilha(g.vira)] || manilha(g.vira)); placa(p, x - 1, y, 49, 27, C.yellow3); p.texto('MANILHA', x + 3, y + 4, C.ink).letra(m, x + 20, y + 14, C.red, { gordo: true, alto: true }); }
+  const [vx, vy] = L.vira; [0, 1, 2].forEach((i) => por(p, verso(), vx - 30 - i, vy - 4 - i, i ? 1 : 3)); if (g.vira) por(p, carta(g.vira.r, g.vira.s), vx, vy);
+  { const [x, y] = L.man, m = g.vira && String(RT[manilha(g.vira)] || manilha(g.vira)); placa(p, x - 1, y, 49, 27, C.yellow3); if (m) p.texto('MANILHA', x + 3, y + 4, C.ink).letra(m, x + 20, y + 14, C.red, { gordo: true, alto: true });
+    else [3, 1, 0, 2].forEach((n, i) => { const c = manilhaDe(null, n), a = x + 5 + (i % 2) * 22, b = y + 4 + (i >> 1) * 11, cor = n % 3 ? C.red : C.ink; p.letra(String(RT[c.r] || c.r), a, b, cor).arte(pip(n), a + 8, b, cor); }); }
   { const [x, y] = L.vale; placa(p, x, y, 46, 27, S.valor > 1 ? C.red : C.cream); const t = `VALE ${S.valor}`; p.texto(t, x + ((47 - largura(t)) >> 1), y + 4, S.valor > 1 ? C.white : C.ink);
     for (let i = 0; i < 3; i++) { const r = S.res[i], q = x + 10 + i * 13; p.ell(q, y + 18, 5, 5, C.ink).ell(q, y + 18, 4, 4, r === undefined ? C.cream2 : r === 0 ? C.yellow : r === 1 ? C.brown2 : C.gray); if (r === -1) p.rect(q - 2, y + 17, 4, 2, C.white); } }
   [milho, feijao].forEach((f, d) => { const [x, y] = L.grao[d]; p.texto(d ? 'ELES' : 'NÓS', x + (d ? 2 : 6), y - 10, C.ink); for (let i = 0; i < S.pontos[d]; i++) por(p, f(), x + (i % 3) * 10 + ((i * 7) % 3), y + Math.floor(i / 3) * 10 + ((i * 5) % 2), 1); });
@@ -91,27 +92,29 @@ const podeJogar = () => !ocupado && g.fase === 'joga' && g.vez === 0;
 const diz = (t) => { if ($('fala').textContent !== t) $('fala').textContent = t; };
 function barra() {
   const l = ocupado ? [] : acoes(g, 0), tem = (t) => l.find((a) => a.t === t), ped = tem('pede'), botao = (id, t) => { $(id).hidden = !t; if (t) $(id).textContent = t; }, foco = document.activeElement;
-  const NP = ped && { 3: 'Truco!', 6: 'Seis!', 9: 'Nove!', 12: 'Doze!' }[ped.vale];
+  const NP = ped && ['Truco!', 'Seis!', 'Nove!', 'Doze!'][grau(modoDe(g), ped.vale)];
   botao('sim', !ocupado && (tem('aceita') ? 'Aceitar' : tem('joga-onze') ? 'Jogar' : g.fase === 'fim' ? 'Próxima mão' : g.fase === 'acabou' ? 'Outra partida' : ''));
   botao('pede', NP); botao('corre', tem('corre') && 'Correr');
   const c = l.some((a) => a.coberta); if (!c) cobrir = false; $('cobre').hidden = !c; $('cobre').setAttribute('aria-pressed', cobrir);
-  cartas.forEach((b, i) => { const x = g.maos[0][i]; b.hidden = !x || i >= S.dadas; b.setAttribute('aria-disabled', !podeJogar()); if (x) b.setAttribute('aria-label', g.ferro ? `Carta ${i + 1}, no escuro` : `${nome(x)}${x.r === manilha(g.vira) ? ', manilha' : ''}${cobrir ? ', coberta' : ''}`); });
+  cartas.forEach((b, i) => { const x = g.maos[0][i]; b.hidden = !x || i >= S.dadas; b.setAttribute('aria-disabled', !podeJogar()); if (x) b.setAttribute('aria-label', g.ferro ? `Carta ${i + 1}, no escuro` : `${nome(x)}${ehManilha(x, g.vira) ? ', manilha' : ''}${cobrir ? ', coberta' : ''}`); });
   // quem joga pelo teclado não perde o lugar quando um botão some
   if (teclado && !ocupado && !$('menu').open && (foco === document.body || foco?.hidden || !foco?.isConnected)) (podeJogar() ? cartas.find((b) => !b.hidden) : ['sim', 'corre', 'abre'].map($).find((b) => !b.hidden))?.focus();
   desenha();
 }
 function suaVez() {
-  if (g.fase === 'pedido') return diz(`${Ele(g.pedido.j)} pediu ${NOME_DO_PEDIDO[g.pedido.vale]}. Aceitar vale ${g.pedido.vale}; correr dá ${pts(g.valor)} a eles.`);
-  if (g.fase === 'onze') return diz('Mão de onze: veja as cartas do Caramelo. Jogar vale 3; correr dá 1 a eles.');
+  if (g.fase === 'pedido') return diz(`${Ele(g.pedido.j)} pediu ${nomeDoPedido(g, g.pedido.vale)}. Aceitar vale ${g.pedido.vale}; correr dá ${pts(g.valor)} a eles.`);
+  const m = modoDe(g); if (g.fase === 'onze') return diz(`Mão de ${m.nome}: veja as cartas do Caramelo. Jogar vale ${m.joga}; correr dá ${m.base} a eles.`);
   if (g.ferro) return diz('Mão de ferro: jogue no escuro. Quem levar a mão ganha a partida.');
+  if (!g.vira) return diz(`Sua vez.${g.vaza.length ? '' : ' Você sai.'}`);
   diz(`Sua vez. A manilha é ${art(manilha(g.vira))}${g.vaza.length ? '.' : g.res.length ? '. Você sai.' : `, porque virou ${art(g.vira.r)}. Você sai.`}`);
 }
 
+const falado = (vale) => [3, 6, 9, 12][grau(modoDe(g), vale)]; // as falas são por degrau, não por valor
 // ---------- contar o que aconteceu ----------
 async function balaoDe(j, t, tempo = 1000) { if (!t) return; S.baloes[j] = t; desenha(); if (tempo) { await dorme(tempo); if (S.baloes[j] === t) { delete S.baloes[j]; desenha(); } } }
 async function murro() { toca('murro'); if (calmo.matches) return; for (S.treme = 6; S.treme > 0; S.treme--) { desenha(); await new Promise((r) => setTimeout(r, 40)); } desenha(); }
 async function mostra(e, eu) {
-  const q = QUEM[e.j], f = (t, v) => frase(q, t, rnd, v);
+  const q = QUEM[e.j], f = (t, v) => frase(q, t, rnd, v && falado(v));
   if (e.t === 'carta') {
     const v = { ...e, i: ultima, k: calmo.matches ? 1 : 0 }; S.vaza.push(v); S.ativo = null;
     diz(`${Ele(e.j)} ${e.j ? 'joga' : 'jogou'} ${e.coberta ? 'uma carta coberta' : nome(e.c)}.`);
@@ -124,9 +127,9 @@ async function mostra(e, eu) {
     if (e.j && rnd() < 0.3) balaoDe(e.j, f('vaza'), 900);
     await dorme(1300); if (eu !== giro) return; S.vaza = []; S.leva = null; desenha();
   } else if (e.t === 'pede') {
-    S.baloes = {}; S.ativo = null; S.baloes[e.j] = f('pede', e.vale); diz(`${Ele(e.j)} pediu ${NOME_DO_PEDIDO[e.vale]}.`); await murro(); await dorme(900);
+    S.baloes = {}; S.ativo = null; S.baloes[e.j] = f('pede', e.vale); diz(`${Ele(e.j)} pediu ${nomeDoPedido(g, e.vale)}.`); await murro(); await dorme(900);
   } else if (e.t === 'aceita') { S.baloes = {}; S.valor = e.vale; diz(`${Ele(e.j)} aceitou. A mão vale ${e.vale}.`); await balaoDe(e.j, f('aceita'), 1000); }
-  else if (e.t === 'joga-onze') { S.valor = 3; diz(e.j % 2 ? 'Eles jogam a mão de onze. Vale 3.' : 'Vocês jogam a mão de onze. Vale 3.'); await balaoDe(e.j, f('onze'), 900); }
+  else if (e.t === 'joga-onze') { const m = modoDe(g); S.valor = m.joga; diz(`${e.j % 2 ? 'Eles jogam' : 'Vocês jogam'} a mão de ${m.nome}. Vale ${m.joga}.`); await balaoDe(e.j, f('onze'), 900); }
   else if (e.t === 'corre') { S.baloes = {}; diz(`${Ele(e.j)} correu.`); await balaoDe(e.j, f('corre'), 900); }
   else if (e.t === 'mao') {
     if (e.d < 0) diz('Tudo cangado: ninguém pontua.');
@@ -151,7 +154,7 @@ async function roda() {
     ocupado = true; const x = vez(g, P, rnd, sinais.vistos);
     if (!x.a) {
       S.ativo = null;
-      if (g.fase !== 'joga') { await dorme(350); if (eu !== giro) return; const c = CONSELHO[conselho(g, 2, P[2], rnd, sinais.vistos[2])]; if (g.pedido) S.baloes = { [g.pedido.j]: S.baloes[g.pedido.j] || frase(QUEM[g.pedido.j], 'pede', rnd, g.pedido.vale) }; S.baloes[2] = c[Math.floor(rnd() * c.length)]; }
+      if (g.fase !== 'joga') { await dorme(350); if (eu !== giro) return; const c = CONSELHO[conselho(g, 2, P[2], rnd, sinais.vistos[2])]; if (g.pedido) S.baloes = { [g.pedido.j]: S.baloes[g.pedido.j] || frase(QUEM[g.pedido.j], 'pede', rnd, falado(g.pedido.vale)) }; S.baloes[2] = c[Math.floor(rnd() * c.length)]; }
       ocupado = false; suaVez(); return barra();
     }
     if (g.fase === 'joga') S.ativo = x.j; barra(); await dorme(g.fase === 'joga' ? 520 + rnd() * 380 : 700); if (eu !== giro) return;
@@ -167,7 +170,7 @@ async function gestos() { // os sinais, um de cada vez; o parceiro por último, 
 function limpa() { giro++; ocupado = true; cobrir = false; Object.assign(S, { vaza: [], res: [], baloes: {}, gesto: {}, ativo: null, leva: null, faixa: null, treme: 0, valor: g.valor, pontos: [...g.pontos], dadas: 3 }); }
 async function comeca(novo) {
   g = novo; sinais = troca(g, P, rnd); limpa(); guarda(); const eu = giro; S.dadas = 0; barra();
-  diz(g.ferro ? 'Mão de ferro: 11 a 11, todos no escuro.' : g.onze !== null ? `Mão de onze ${g.onze ? 'deles' : 'de vocês'}.` : `${g.pe ? `${Ele(g.pe)} embaralhou` : 'Você embaralhou'}. Virou ${art(g.vira.r)}: a manilha é ${art(manilha(g.vira))}.`);
+  diz(g.ferro ? `Mão de ferro: ${g.pontos[0]} a ${g.pontos[1]}, todos no escuro.` : g.onze !== null ? `Mão de ${modoDe(g).nome} ${g.onze ? 'deles' : 'de vocês'}.` : `${g.pe ? `${Ele(g.pe)} embaralhou` : 'Você embaralhou'}. ${g.vira ? `Virou ${art(g.vira.r)}: a manilha é ${art(manilha(g.vira))}.` : `Truco mineiro: a mão vale ${g.valor}.`}`);
   for (let i = 1; i <= 3; i++) { await dorme(150); if (eu !== giro) return; S.dadas = i; toca('toalha'); barra(); }
   await dorme(500); if (eu !== giro) return; await gestos(); if (eu !== giro) return; roda();
 }
@@ -177,7 +180,7 @@ async function age(a) { if (ocupado || !acoes(g, 0).some((x) => x.t === a.t && x
 const joga = (i) => { const c = cobrir; cobrir = false; age({ t: 'carta', i, ...(c && { coberta: true }) }); };
 function sim() {
   if (ocupado) return;
-  if (g.fase === 'fim') return comeca(proxima(g)); if (g.fase === 'acabou') return comeca(nova(semente()));
+  if (g.fase === 'fim') return comeca(proxima(g)); if (g.fase === 'acabou') return comeca(partida());
   age({ t: g.fase === 'onze' ? 'joga-onze' : 'aceita' });
 }
 const cobre = () => { if ($('cobre').hidden) return; cobrir = !cobrir; toca('toalha'); barra(); };
@@ -199,18 +202,19 @@ addEventListener('keydown', (e) => {
 
 // ---------- o menu ----------
 let certeza = false;
-function menu() { certeza = false; $('zera').textContent = 'Recomeçar partida'; $('placar').textContent = conta.v + conta.d ? `Partidas: ${conta.v} de vocês, ${conta.d} deles.` : 'Nenhuma partida terminada ainda.'; $('menu').showModal(); $('menu').scrollTop = 0; }
-const somEtc = () => { mudo(!ops.som); $('som').textContent = ops.som ? 'Som ligado' : 'Som desligado'; $('som').setAttribute('aria-pressed', ops.som); $('ritmo').value = String(ops.ritmo); };
+function menu() { certeza = false; $('aviso').textContent = ''; $('zera').textContent = 'Recomeçar partida'; $('placar').textContent = conta.v + conta.d ? `Partidas: ${conta.v} de vocês, ${conta.d} deles.` : 'Nenhuma partida terminada ainda.'; $('menu').showModal(); $('menu').scrollTop = 0; }
+const somEtc = () => { mudo(!ops.som); $('som').textContent = ops.som ? 'Som ligado' : 'Som desligado'; $('som').setAttribute('aria-pressed', ops.som); $('ritmo').value = String(ops.ritmo); $('modo').value = ops.modo; };
 $('abre').onclick = menu; $('fecha').onclick = () => $('menu').close();
 $('som').onclick = () => { ops = ajusta({ som: !ops.som }); somEtc(); toca('tampinha'); };
+$('modo').onchange = (e) => { ops = ajusta({ modo: e.target.value }); $('aviso').textContent = (g.modo || 'paulista') === ops.modo ? '' : 'Vale a partir da próxima partida.'; };
 $('ritmo').onchange = (e) => { ops = ajusta({ ritmo: Number(e.target.value) }); };
-$('zera').onclick = () => { if (!certeza && g.fase !== 'acabou') { certeza = true; $('zera').textContent = 'Perder esta partida?'; return; } $('menu').close(); comeca(nova(semente())); };
+$('zera').onclick = () => { if (!certeza && g.fase !== 'acabou') { certeza = true; $('zera').textContent = 'Perder esta partida?'; return; } $('menu').close(); comeca(partida()); };
 for (const r of ORDEM) $('ordem').append(pinta(carta(r, 0)));
 GESTOS.forEach((x, s) => { const f = document.createElement('figure'), t = document.createElement('figcaption'); t.textContent = `${GESTO[s][0].toUpperCase() + GESTO[s].slice(1)}: ${['espadas', 'copas', 'ouros', 'paus, o zap'][s]}`; f.append(pinta(sentado('caramelo', x)), t); $('sinais').append(f); });
 
 // ---------- começo ----------
 const achou = busca(); somEtc();
-if (achou) { limpa(); S.vaza = g.vaza.map((v) => ({ ...v })); S.res = [...g.res]; if (g.fase === 'acabou') S.faixa = g.levou ? 'ELES GANHARAM' : 'GANHAMOS!'; diz(g.fase === 'fim' ? `Está ${g.pontos[0]} a ${g.pontos[1]}.` : g.fase === 'acabou' ? 'A partida acabou.' : 'A partida continua de onde parou.'); roda(); } else comeca(nova(semente()));
+if (achou) { limpa(); S.vaza = g.vaza.map((v) => ({ ...v })); S.res = [...g.res]; if (g.fase === 'acabou') S.faixa = g.levou ? 'ELES GANHARAM' : 'GANHAMOS!'; diz(g.fase === 'fim' ? `Está ${g.pontos[0]} a ${g.pontos[1]}.` : g.fase === 'acabou' ? 'A partida acabou.' : 'A partida continua de onde parou.'); roda(); } else comeca(partida());
 new ResizeObserver(medidas).observe($('cena'));
 setInterval(() => { if (!document.hidden && !calmo.matches && !S.treme) { quadro++; desenha(); } }, 420);
 addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); }); // voltou do salão: relê ajustes e placar

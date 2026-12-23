@@ -1,6 +1,6 @@
 // Uma partida narrada no terminal, para conferir as regras lendo: npm run partida -- 7
 // Caramelo, Coruja e Jacaré jogam do jeito deles; no seu lugar joga alguém neutro, sem blefe.
-import { nova, proxima, aplica, NOME_DO_PEDIDO } from '../js/partida.js';
+import { nova, proxima, aplica, nomeDoPedido } from '../js/partida.js';
 import { manilha } from '../js/truco.js';
 import { PERFIL, NEUTRO, GESTO, vez, troca } from '../js/cabeca.js';
 import { rng } from '../js/pix.js';
@@ -18,6 +18,6 @@ while (g.fase !== 'acabou') {
     if (e.t === 'carta') { linha.push(`${q} ${c(e.c)}${e.coberta ? ' (coberta)' : ''}`); continue; }
     if (e.t === 'vaza') { console.log(`  ${linha.join(', ')} → ${e.d < 0 ? 'cangou' : q}`); linha = []; continue; }
     if (linha.length) { console.log(`  ${linha.join(', ')}`); linha = []; }
-    console.log('  ' + ({ pede: `${q}: ${NOME_DO_PEDIDO[e.vale]?.toUpperCase()}!`, aceita: `${q}: desce! Vale ${e.vale}.`, corre: `${q}: corro.`, 'joga-onze': `${q}: vamos jogar. Vale 3.`, mao: e.d < 0 ? 'Ninguém leva.' : `${e.d ? 'Eles levam' : 'Nós levamos'} ${e.vale}. ${e.pontos?.join(' x ')}`, jogo: `\n${e.d ? 'Eles ganharam' : 'Nós ganhamos'} em ${g.n + 1} mãos.` })[e.t]);
+    console.log('  ' + ({ pede: `${q}: ${e.t === 'pede' && nomeDoPedido(g, e.vale).toUpperCase()}!`, aceita: `${q}: desce! Vale ${e.vale}.`, corre: `${q}: corro.`, 'joga-onze': `${q}: vamos jogar. Vale 3.`, mao: e.d < 0 ? 'Ninguém leva.' : `${e.d ? 'Eles levam' : 'Nós levamos'} ${e.vale}. ${e.pontos?.join(' x ')}`, jogo: `\n${e.d ? 'Eles ganharam' : 'Nós ganhamos'} em ${g.n + 1} mãos.` })[e.t]);
   }
 }
